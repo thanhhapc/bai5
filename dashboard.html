@@ -98,6 +98,8 @@
       font-weight: 600;
       white-space: nowrap;
     }
+    .cloud-status { display: inline-flex; align-items: center; gap: 7px; color: #347b5c; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .cloud-status-dot { color: #20a66a; font-size: 15px; line-height: 1; }
     .switch { position: relative; display: inline-flex; width: 37px; height: 21px; }
     .switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
     .switch-track { position: absolute; inset: 0; border-radius: 20px; background: #cbd2df; transition: background .18s; }
@@ -174,6 +176,7 @@
     .status-pending { background: var(--amber-pale); color: var(--amber); }
     .status-processing { background: #edf2ff; color: #4768c9; }
     .status-done { background: var(--green-pale); color: var(--green); }
+    .status-cancelled { background: var(--red-pale); color: var(--red); }
     .date { color: #737e92; font-size: 12px; white-space: nowrap; }
     .row-actions { display: flex; justify-content: flex-end; gap: 5px; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
@@ -278,6 +281,7 @@
       .top-actions { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
       .reset-button { min-height: 44px; padding: 0 11px; font-size: 12px; }
       .network-control { gap: 8px; font-size: 12px; white-space: normal; }
+      .cloud-status { flex-basis: 100%; font-size: 11px; }
       .switch { flex: 0 0 37px; }
       main { margin-top: 23px; }
       .page-heading { gap: 12px; margin-bottom: 19px; }
@@ -310,6 +314,7 @@
       .toast { right: 12px; bottom: 12px; }
     }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <header class="topbar">
@@ -319,6 +324,7 @@
     </div>
     <div class="top-actions">
       <button class="reset-button" id="resetButton" type="button" title="Khôi phục 5 bản ghi mẫu">↺ <span>Đặt lại dữ liệu mẫu</span></button>
+      <span class="cloud-status"><span class="cloud-status-dot" aria-hidden="true">●</span>Kết nối Supabase Cloud</span>
       <label class="network-control" for="networkToggle">
         <span>Mô phỏng lỗi mạng</span>
         <span class="switch">
@@ -341,9 +347,9 @@
 
     <section class="stats" aria-label="Thống kê trong kết quả hiện tại">
       <article class="stat-card"><div><span class="stat-label">Đang hiển thị</span><strong class="stat-value" id="totalStat">—</strong></div><span class="stat-icon" aria-hidden="true">▤</span></article>
-      <article class="stat-card"><div><span class="stat-label">Chờ xử lý</span><strong class="stat-value" id="pendingStat">—</strong></div><span class="stat-icon" aria-hidden="true">◷</span></article>
+      <article class="stat-card"><div><span class="stat-label">Mới</span><strong class="stat-value" id="pendingStat">—</strong></div><span class="stat-icon" aria-hidden="true">◷</span></article>
       <article class="stat-card"><div><span class="stat-label">Đang xử lý</span><strong class="stat-value" id="processingStat">—</strong></div><span class="stat-icon" aria-hidden="true">↻</span></article>
-      <article class="stat-card"><div><span class="stat-label">Đã hoàn tất</span><strong class="stat-value" id="doneStat">—</strong></div><span class="stat-icon" aria-hidden="true">✓</span></article>
+      <article class="stat-card"><div><span class="stat-label">Hoàn thành</span><strong class="stat-value" id="doneStat">—</strong></div><span class="stat-icon" aria-hidden="true">✓</span></article>
     </section>
 
     <section class="list-card" aria-labelledby="listTitle">
@@ -376,7 +382,7 @@
 
     <aside class="learning-note">
       <span aria-hidden="true">ⓘ</span>
-      <span><strong>Chế độ học tập:</strong> Máy chủ và dữ liệu được giả lập ngay trong tệp này. Thay đổi sẽ mất khi tải lại trang. Bật “Mô phỏng lỗi mạng” để xem trạng thái lỗi và thử lại.</span>
+      <span><strong>Kết nối dữ liệu:</strong> Danh sách được đọc và ghi trực tiếp vào bảng Supabase <code>yeu_cau_tu_van</code>. Nút đặt lại sẽ xóa dữ liệu trong bảng rồi nạp lại 5 bản ghi mẫu. Vì quyền anon hiện cho phép CRUD, chỉ dùng với dữ liệu thử nghiệm: người truy cập trang cũng có thể thao tác dữ liệu. Bật “Mô phỏng lỗi mạng” để kiểm tra trạng thái lỗi.</span>
     </aside>
   </main>
 
@@ -390,7 +396,7 @@
         <div class="field"><label for="nameInput">Họ và tên</label><input id="nameInput" name="ten" type="text" maxlength="80" placeholder="Ví dụ: Nguyễn Minh Anh" required></div>
         <div class="field"><label for="emailInput">Email</label><input id="emailInput" name="email" type="email" maxlength="120" placeholder="ban@example.com" required></div>
         <div class="field full"><label for="needInput">Nhu cầu tư vấn</label><textarea id="needInput" name="nhu_cau" maxlength="1000" placeholder="Mô tả điều bạn cần tư vấn..." required></textarea></div>
-        <div class="field full" id="statusField" hidden><label for="statusInput">Trạng thái</label><select id="statusInput" name="trang_thai"><option value="cho_xu_ly">Chờ xử lý</option><option value="dang_xu_ly">Đang xử lý</option><option value="da_hoan_tat">Đã hoàn tất</option></select></div>
+        <div class="field full" id="statusField" hidden><label for="statusInput">Trạng thái</label><select id="statusInput" name="trang_thai"><option value="Mới">Mới</option><option value="Đang xử lý">Đang xử lý</option><option value="Hoàn thành">Hoàn thành</option><option value="Đã hủy">Đã hủy</option></select></div>
       </div>
       <p class="dialog-error" id="formError" role="alert" hidden></p>
       <div class="dialog-footer"><button class="secondary-button" id="cancelDialogButton" type="button">Hủy</button><button class="primary-button" id="submitButton" type="submit">Tạo yêu cầu</button></div>
@@ -413,98 +419,139 @@
   <script>
     "use strict";
 
-    // Backend giả lập: dữ liệu chỉ nằm trong bộ nhớ của trình duyệt.
+    // Các bản ghi mẫu được dùng khi khôi phục dữ liệu trên Supabase.
     const SAMPLE_REQUESTS = [
-      { id: 1, ten: "Nguyễn Minh Anh", email: "minhanh@example.com", nhu_cau: "Tư vấn lộ trình học tiếng Anh giao tiếp cho người đi làm.", trang_thai: "cho_xu_ly", tao_luc: "2026-11-18T09:20:00" },
-      { id: 2, ten: "Trần Quốc Bảo", email: "quocbao@example.com", nhu_cau: "Tìm hiểu chương trình luyện thi IELTS và lịch học buổi tối.", trang_thai: "dang_xu_ly", tao_luc: "2026-11-17T14:05:00" },
-      { id: 3, ten: "Lê Thu Hà", email: "thuha@example.com", nhu_cau: "Cần tư vấn khóa học tiếng Anh cho học sinh lớp 9.", trang_thai: "da_hoan_tat", tao_luc: "2026-11-16T10:42:00" },
-      { id: 4, ten: "Phạm Gia Huy", email: "huy.pham@example.com", nhu_cau: "Xin thông tin học phí và hình thức học trực tuyến.", trang_thai: "cho_xu_ly", tao_luc: "2026-11-15T16:30:00" },
-      { id: 5, ten: "Võ Ngọc Mai", email: "ngocmai@example.com", nhu_cau: "Tư vấn khóa giao tiếp cấp tốc để chuẩn bị đi du học.", trang_thai: "dang_xu_ly", tao_luc: "2026-11-14T08:15:00" }
+      { ten: "Nguyễn Minh Anh", email: "minhanh@example.com", nhu_cau: "Tư vấn lộ trình học tiếng Anh giao tiếp cho người đi làm.", trang_thai: "Mới", tao_luc: "2026-11-18T09:20:00Z" },
+      { ten: "Trần Quốc Bảo", email: "quocbao@example.com", nhu_cau: "Tìm hiểu chương trình luyện thi IELTS và lịch học buổi tối.", trang_thai: "Đang xử lý", tao_luc: "2026-11-17T14:05:00Z" },
+      { ten: "Lê Thu Hà", email: "thuha@example.com", nhu_cau: "Cần tư vấn khóa học tiếng Anh cho học sinh lớp 9.", trang_thai: "Hoàn thành", tao_luc: "2026-11-16T10:42:00Z" },
+      { ten: "Phạm Gia Huy", email: "huy.pham@example.com", nhu_cau: "Xin thông tin học phí và hình thức học trực tuyến.", trang_thai: "Mới", tao_luc: "2026-11-15T16:30:00Z" },
+      { ten: "Võ Ngọc Mai", email: "ngocmai@example.com", nhu_cau: "Tư vấn khóa giao tiếp cấp tốc để chuẩn bị đi du học.", trang_thai: "Đang xử lý", tao_luc: "2026-11-14T08:15:00Z" }
     ];
-    const ALLOWED_STATUSES = ["cho_xu_ly", "dang_xu_ly", "da_hoan_tat"];
-    const wait = (milliseconds) => new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+    const ALLOWED_STATUSES = ["Mới", "Đang xử lý", "Hoàn thành", "Đã hủy"];
+    const SUPABASE_URL = "https://taqbhkiebphqtgwejzze.supabase.co/rest/v1/";
+    const SUPABASE_ANON_KEY = "sb_publishable_R4ASoJdfuSaGpyRrFp7L2Q_1iHbRtcU";
+    const SUPABASE_PROJECT_URL = SUPABASE_URL.replace(/\/rest\/v1\/?$/, "");
+    const SUPABASE_TABLE = "yeu_cau_tu_van";
+    const supabaseClient = window.supabase && typeof window.supabase.createClient === "function"
+      ? window.supabase.createClient(SUPABASE_PROJECT_URL, SUPABASE_ANON_KEY)
+      : null;
 
-    const FakeAPI = (() => {
-      let records = SAMPLE_REQUESTS.map((item) => ({ ...item }));
-      let nextId = Math.max(...records.map((item) => item.id)) + 1;
+    const SupabaseAPI = (() => {
       let simulateNetworkError = false;
 
       function response(status, data, message) {
         return { status, data, message: message || "" };
       }
 
-      async function prepareRequest() {
-        await wait(800);
+      function getClient() {
         if (simulateNetworkError) throw new Error("Lỗi mạng giả lập. Hãy tắt công tắc hoặc thử lại.");
+        if (!supabaseClient) throw new Error("Không tải được thư viện Supabase. Kiểm tra kết nối mạng rồi tải lại trang.");
+        return supabaseClient;
       }
 
       function validFields(value) {
-        return typeof value.ten === "string" && value.ten.trim() &&
+        return value &&
+          typeof value.ten === "string" && value.ten.trim() &&
           typeof value.email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email.trim()) &&
           typeof value.nhu_cau === "string" && value.nhu_cau.trim();
       }
 
+      function validChanges(changes) {
+        const allowedFields = ["ten", "email", "nhu_cau", "trang_thai"];
+        if (!changes || typeof changes !== "object" || Array.isArray(changes) ||
+            Object.keys(changes).length === 0 ||
+            Object.keys(changes).some((key) => !allowedFields.includes(key))) return false;
+        if (changes.ten !== undefined && (typeof changes.ten !== "string" || !changes.ten.trim())) return false;
+        if (changes.email !== undefined && (typeof changes.email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(changes.email.trim()))) return false;
+        if (changes.nhu_cau !== undefined && (typeof changes.nhu_cau !== "string" || !changes.nhu_cau.trim())) return false;
+        if (changes.trang_thai !== undefined && !ALLOWED_STATUSES.includes(changes.trang_thai)) return false;
+        return true;
+      }
+
+      function escapeSearchTerm(value) {
+        return value.replace(/[\\%_"]/g, (character) => `\\${character}`);
+      }
+
       return {
         async list(searchText) {
-          await prepareRequest();
-          const query = String(searchText || "").trim().toLocaleLowerCase("vi");
-          const data = records
-            .filter((item) => !query || item.ten.toLocaleLowerCase("vi").includes(query) || item.email.toLocaleLowerCase("vi").includes(query))
-            .map((item) => ({ ...item }));
-          return response(200, data);
+          const client = getClient();
+          let query = client.from(SUPABASE_TABLE).select("*").order("tao_luc", { ascending: false });
+          const term = String(searchText || "").trim();
+          if (term) {
+            const pattern = `%${escapeSearchTerm(term)}%`;
+            query = query.or(`ten.ilike."${pattern}",email.ilike."${pattern}"`);
+          }
+          const { data, error } = await query;
+          if (error) throw new Error(error.message);
+          return response(200, data || [], "Đã tải danh sách.");
         },
         async get(id) {
-          await prepareRequest();
-          const item = records.find((record) => record.id === Number(id));
-          return item ? response(200, { ...item }) : response(404, null, "Không tìm thấy yêu cầu.");
+          const client = getClient();
+          const { data, error } = await client
+            .from(SUPABASE_TABLE)
+            .select("*")
+            .eq("id", id)
+            .maybeSingle();
+          if (error) throw new Error(error.message);
+          return data ? response(200, data, "Đã tải chi tiết.") : response(404, null, "Không tìm thấy yêu cầu.");
         },
-        async create(payload) {
-          await prepareRequest();
-          if (!validFields(payload)) return response(400, null, "Vui lòng nhập tên, email hợp lệ và nhu cầu tư vấn.");
-          const item = {
-            id: nextId++,
-            ten: payload.ten.trim(),
-            email: payload.email.trim(),
-            nhu_cau: payload.nhu_cau.trim(),
-            trang_thai: "cho_xu_ly",
+        async create(values) {
+          if (!validFields(values)) return response(400, null, "Vui lòng nhập tên, email hợp lệ và nhu cầu tư vấn.");
+          const client = getClient();
+          const row = {
+            ten: values.ten.trim(),
+            email: values.email.trim(),
+            nhu_cau: values.nhu_cau.trim(),
+            trang_thai: "Mới",
             tao_luc: new Date().toISOString()
           };
-          records.unshift(item);
-          return response(201, { ...item }, "Đã tạo yêu cầu.");
+          const { data, error } = await client.from(SUPABASE_TABLE).insert(row).select("*").single();
+          if (error) throw new Error(error.message);
+          return response(201, data, "Đã tạo yêu cầu.");
         },
         async update(id, changes) {
-          await prepareRequest();
-          const index = records.findIndex((record) => record.id === Number(id));
-          if (index === -1) return response(404, null, "Không tìm thấy yêu cầu.");
-          const allowed = ["ten", "email", "nhu_cau", "trang_thai"];
-          if (!changes || Object.keys(changes).some((key) => !allowed.includes(key)) ||
-              (changes.trang_thai !== undefined && !ALLOWED_STATUSES.includes(changes.trang_thai)) ||
-              Object.keys(changes).some((key) => key !== "trang_thai" && (typeof changes[key] !== "string" || !changes[key].trim()))) {
-            return response(400, null, "Thông tin cập nhật không hợp lệ.");
-          }
-          const updated = { ...records[index], ...changes };
-          if (!validFields(updated)) return response(400, null, "Tên, email hoặc nhu cầu tư vấn không hợp lệ.");
-          records[index] = {
-            ...updated,
-            ten: updated.ten.trim(),
-            email: updated.email.trim(),
-            nhu_cau: updated.nhu_cau.trim()
-          };
-          return response(200, { ...records[index] }, "Đã cập nhật yêu cầu.");
+          if (!validChanges(changes)) return response(400, null, "Thông tin cập nhật không hợp lệ.");
+          const client = getClient();
+          const normalizedChanges = { ...changes };
+          ["ten", "email", "nhu_cau"].forEach((field) => {
+            if (normalizedChanges[field] !== undefined) normalizedChanges[field] = normalizedChanges[field].trim();
+          });
+          const { data, error } = await client
+            .from(SUPABASE_TABLE)
+            .update(normalizedChanges)
+            .eq("id", id)
+            .select("*")
+            .maybeSingle();
+          if (error) throw new Error(error.message);
+          return data ? response(200, data, "Đã cập nhật yêu cầu.") : response(404, null, "Không tìm thấy yêu cầu.");
         },
         async remove(id) {
-          await prepareRequest();
-          const index = records.findIndex((record) => record.id === Number(id));
-          if (index === -1) return response(404, null, "Không tìm thấy yêu cầu.");
-          const [removed] = records.splice(index, 1);
-          return response(200, { ...removed }, "Đã xóa yêu cầu.");
+          const client = getClient();
+          const { data, error } = await client
+            .from(SUPABASE_TABLE)
+            .delete()
+            .eq("id", id)
+            .select("*")
+            .maybeSingle();
+          if (error) throw new Error(error.message);
+          return data ? response(200, data, "Đã xóa yêu cầu.") : response(404, null, "Không tìm thấy yêu cầu.");
+        },
+        async resetSamples() {
+          const client = getClient();
+          const { error: deleteError } = await client
+            .from(SUPABASE_TABLE)
+            .delete()
+            .not("id", "is", null);
+          if (deleteError) throw new Error(deleteError.message);
+          const { data, error } = await client
+            .from(SUPABASE_TABLE)
+            .insert(SAMPLE_REQUESTS)
+            .select("*");
+          if (error) throw new Error(error.message);
+          return response(200, data || [], "Đã xóa dữ liệu cũ và nạp lại 5 bản ghi mẫu.");
         },
         setNetworkError(enabled) {
           simulateNetworkError = Boolean(enabled);
-        },
-        reset() {
-          records = SAMPLE_REQUESTS.map((item) => ({ ...item }));
-          nextId = Math.max(...records.map((item) => item.id)) + 1;
         }
       };
     })();
@@ -532,10 +579,11 @@
     let searchTimer = null;
     let toastTimer = null;
 
-    const STATUS_LABELS = {
-      cho_xu_ly: "Chờ xử lý",
-      dang_xu_ly: "Đang xử lý",
-      da_hoan_tat: "Đã hoàn tất"
+    const STATUS_CLASSES = {
+      "Mới": "pending",
+      "Đang xử lý": "processing",
+      "Hoàn thành": "done",
+      "Đã hủy": "cancelled"
     };
 
     function escapeHTML(value) {
@@ -546,6 +594,10 @@
 
     function formatDate(value) {
       return new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value));
+    }
+
+    function statusClass(status) {
+      return `status-${STATUS_CLASSES[status] || "unknown"}`;
     }
 
     function showToast(message, isError) {
@@ -567,9 +619,9 @@
 
     function updateStats(records) {
       document.getElementById("totalStat").textContent = records.length;
-      document.getElementById("pendingStat").textContent = records.filter((item) => item.trang_thai === "cho_xu_ly").length;
-      document.getElementById("processingStat").textContent = records.filter((item) => item.trang_thai === "dang_xu_ly").length;
-      document.getElementById("doneStat").textContent = records.filter((item) => item.trang_thai === "da_hoan_tat").length;
+      document.getElementById("pendingStat").textContent = records.filter((item) => item.trang_thai === "Mới").length;
+      document.getElementById("processingStat").textContent = records.filter((item) => item.trang_thai === "Đang xử lý").length;
+      document.getElementById("doneStat").textContent = records.filter((item) => item.trang_thai === "Hoàn thành").length;
     }
 
     function renderRows(records) {
@@ -578,7 +630,7 @@
         return `<tr>
           <td data-label="Khách hàng"><div class="person"><span class="avatar" aria-hidden="true">${escapeHTML(initials)}</span><div><div class="person-name">${escapeHTML(item.ten)}</div><div class="person-email">${escapeHTML(item.email)}</div></div></div></td>
           <td data-label="Nhu cầu"><span class="need" title="${escapeHTML(item.nhu_cau)}">${escapeHTML(item.nhu_cau)}</span></td>
-          <td data-label="Trạng thái"><span class="status status-${escapeHTML(item.trang_thai.replaceAll("_", "-"))}">${escapeHTML(STATUS_LABELS[item.trang_thai])}</span></td>
+          <td data-label="Trạng thái"><span class="status ${statusClass(item.trang_thai)}">${escapeHTML(item.trang_thai)}</span></td>
           <td data-label="Ngày tạo"><span class="date">${escapeHTML(formatDate(item.tao_luc))}</span></td>
           <td data-label="Thao tác"><div class="row-actions">
             <button class="icon-button" type="button" data-action="view" data-id="${item.id}" aria-label="Xem ${escapeHTML(item.ten)}" title="Xem chi tiết">◉</button>
@@ -595,7 +647,7 @@
       const requestNumber = ++latestListRequest;
       showListState("loading");
       try {
-        const result = await FakeAPI.list(elements.search.value);
+        const result = await SupabaseAPI.list(elements.search.value);
         if (requestNumber !== latestListRequest) return;
         if (result.status !== 200) throw new Error(result.message || "Không thể tải danh sách.");
         activeRecords = result.data;
@@ -628,7 +680,7 @@
       document.getElementById("nameInput").value = item ? item.ten : "";
       document.getElementById("emailInput").value = item ? item.email : "";
       document.getElementById("needInput").value = item ? item.nhu_cau : "";
-      document.getElementById("statusInput").value = item ? item.trang_thai : "cho_xu_ly";
+      document.getElementById("statusInput").value = item ? item.trang_thai : "Mới";
       document.getElementById("statusField").hidden = mode !== "edit";
       resetFormError();
       elements.formDialog.showModal();
@@ -636,7 +688,7 @@
     }
 
     async function getRequest(id) {
-      const result = await FakeAPI.get(id);
+      const result = await SupabaseAPI.get(id);
       if (result.status === 404) throw new Error(result.message);
       if (result.status !== 200) throw new Error(result.message || "Không thể lấy chi tiết.");
       return result.data;
@@ -649,7 +701,7 @@
         document.getElementById("detailSubtitle").textContent = `Yêu cầu #${item.id} · Tạo lúc ${formatDate(item.tao_luc)}`;
         document.getElementById("detailContent").innerHTML = `
           <div class="detail-item"><span class="detail-label">Email</span><div class="detail-value">${escapeHTML(item.email)}</div></div>
-          <div class="detail-item"><span class="detail-label">Trạng thái</span><div class="detail-value"><span class="status status-${escapeHTML(item.trang_thai.replaceAll("_", "-"))}">${escapeHTML(STATUS_LABELS[item.trang_thai])}</span></div></div>
+          <div class="detail-item"><span class="detail-label">Trạng thái</span><div class="detail-value"><span class="status ${statusClass(item.trang_thai)}">${escapeHTML(item.trang_thai)}</span></div></div>
           <div class="detail-item"><span class="detail-label">Nhu cầu tư vấn</span><div class="detail-value">${escapeHTML(item.nhu_cau).replaceAll("\\n", "<br>")}</div></div>`;
         document.getElementById("editFromDetailButton").dataset.id = item.id;
         elements.detailDialog.showModal();
@@ -680,8 +732,8 @@
       };
       try {
         const result = currentEditId === null
-          ? await FakeAPI.create(values)
-          : await FakeAPI.update(currentEditId, { ...values, trang_thai: document.getElementById("statusInput").value });
+          ? await SupabaseAPI.create(values)
+          : await SupabaseAPI.update(currentEditId, { ...values, trang_thai: document.getElementById("statusInput").value });
         const expectedStatus = currentEditId === null ? 201 : 200;
         if (result.status === 400 || result.status === 404) throw new Error(result.message);
         if (result.status !== expectedStatus) throw new Error(result.message || "Không thể lưu yêu cầu.");
@@ -714,7 +766,7 @@
         if (!item || !window.confirm(`Bạn có chắc muốn xóa yêu cầu của ${item.ten}?`)) return;
         button.disabled = true;
         try {
-          const result = await FakeAPI.remove(id);
+          const result = await SupabaseAPI.remove(id);
           if (result.status === 404) throw new Error(result.message);
           if (result.status !== 200) throw new Error(result.message || "Không thể xóa yêu cầu.");
           showToast("Đã xóa yêu cầu.");
@@ -736,17 +788,26 @@
     });
     document.getElementById("retryButton").addEventListener("click", loadRequests);
     document.getElementById("networkToggle").addEventListener("change", (event) => {
-      FakeAPI.setNetworkError(event.currentTarget.checked);
+      SupabaseAPI.setNetworkError(event.currentTarget.checked);
       if (event.currentTarget.checked) showToast("Đã bật lỗi mạng giả lập.", true);
       else showToast("Đã tắt lỗi mạng giả lập.");
       loadRequests();
     });
-    document.getElementById("resetButton").addEventListener("click", () => {
+    document.getElementById("resetButton").addEventListener("click", async (event) => {
       if (!window.confirm("Khôi phục 5 yêu cầu mẫu? Các thay đổi hiện tại sẽ bị xóa.")) return;
-      FakeAPI.reset();
+      const resetButton = event.currentTarget;
       elements.search.value = "";
-      showToast("Đã khôi phục 5 yêu cầu mẫu.");
-      loadRequests();
+      resetButton.disabled = true;
+      try {
+        const result = await SupabaseAPI.resetSamples();
+        if (result.status !== 200) throw new Error(result.message || "Không thể đặt lại dữ liệu.");
+        showToast(result.message);
+        await loadRequests();
+      } catch (error) {
+        showToast(error.message || "Không thể đặt lại dữ liệu.", true);
+      } finally {
+        resetButton.disabled = false;
+      }
     });
 
     loadRequests();

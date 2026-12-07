@@ -220,31 +220,94 @@
     .toast.error { background: #a83b3b; }
     @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
+    @media (max-width: 900px) {
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .stat-card { min-height: 86px; padding: 14px 16px; }
+      .stat-value { font-size: 23px; }
+    }
+
+    @media (max-width: 820px) {
+      .table-scroll { overflow: visible; }
+      table, tbody { display: block; width: 100%; }
+      thead { display: none; }
+      tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start;
+        gap: 11px 12px;
+        padding: 15px;
+        border-top: 1px solid var(--line);
+      }
+      td { display: block; min-width: 0; padding: 0; border: 0; }
+      td:nth-child(1) { grid-column: 1; grid-row: 1; }
+      td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+      td:nth-child(3) { grid-column: 2; grid-row: 1; justify-self: end; }
+      td:nth-child(4) { grid-column: 1; grid-row: 3; align-self: end; }
+      td:nth-child(5) { grid-column: 2; grid-row: 3; align-self: end; justify-self: end; }
+      td[data-label]::before {
+        display: block;
+        margin-bottom: 5px;
+        color: #919aab;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        content: attr(data-label);
+      }
+      td:first-child::before, td:last-child::before { display: none; }
+      .person { min-width: 0; gap: 9px; }
+      .person > div { min-width: 0; }
+      .person-name, .person-email { overflow-wrap: anywhere; }
+      .need { display: -webkit-box; max-width: none; overflow: hidden; white-space: normal; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+      .table-footer { gap: 10px; padding-right: 15px; padding-left: 15px; }
+    }
+
     @media (max-width: 760px) {
       .topbar { height: auto; min-height: 66px; padding: 12px 18px; }
       .top-actions { gap: 11px; }
-      .reset-button { padding: 0 9px; font-size: 11px; }
-      .network-control { gap: 6px; font-size: 0; }
-      .network-control .switch { font-size: 12px; }
-      main { width: min(100% - 28px, 600px); margin-top: 27px; }
-      .stats { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-      .stat-card { min-height: 82px; padding: 13px; }
-      .stat-icon { width: 34px; height: 34px; }
-      .stat-value { font-size: 22px; }
-      .list-head { align-items: flex-start; flex-direction: column; padding: 17px; }
+      .reset-button { padding: 0 11px; }
+      main { width: min(100% - 28px, 680px); margin-top: 27px; }
+      .list-head { align-items: stretch; flex-direction: column; padding: 17px; }
       .search-wrap { width: 100%; }
-      th, td { padding-right: 13px; padding-left: 13px; }
       .page-heading { align-items: flex-start; flex-direction: column; }
+      .page-heading .primary-button { min-height: 44px; }
     }
 
-    @media (max-width: 430px) {
-      .brand small { display: none; }
-      .top-actions { gap: 8px; }
-      .reset-button { min-height: 35px; font-size: 10px; }
-      .topbar { padding-right: 12px; padding-left: 12px; }
-      .form-grid { grid-template-columns: 1fr; }
+    @media (max-width: 600px) {
+      .topbar { align-items: flex-start; flex-wrap: wrap; gap: 11px; padding: 12px 14px; }
+      .top-actions { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+      .reset-button { min-height: 44px; padding: 0 11px; font-size: 12px; }
+      .network-control { gap: 8px; font-size: 12px; white-space: normal; }
+      .switch { flex: 0 0 37px; }
+      main { margin-top: 23px; }
+      .page-heading { gap: 12px; margin-bottom: 19px; }
+      .eyebrow { margin-bottom: 6px; }
+      h1 { font-size: 27px; }
+      .subtitle { max-width: 38ch; font-size: 13px; line-height: 1.5; }
+      .stats { gap: 9px; margin-bottom: 17px; }
+      .stat-card { min-height: 78px; padding: 11px 12px; }
+      .stat-label { font-size: 11px; }
+      .stat-value { margin-top: 5px; font-size: 21px; }
+      .stat-icon { width: 32px; height: 32px; font-size: 16px; }
+      .list-card { border-radius: 12px; }
+      .list-head { padding: 15px; }
+      tbody tr { gap: 10px 8px; padding: 14px 12px; }
+      .avatar { flex-basis: 32px; width: 32px; height: 32px; font-size: 11px; }
+      .person-name { font-size: 12px; }
+      .person-email { font-size: 10px; }
+      .status { gap: 5px; padding: 6px 8px; font-size: 10px; }
+      .date { font-size: 11px; }
+      .row-actions { gap: 2px; }
+      .icon-button { min-width: 40px; min-height: 40px; padding: 0 9px; }
+      .table-footer { align-items: flex-start; flex-direction: column; gap: 4px; padding: 11px 13px; }
+      .learning-note { margin-top: 13px; padding: 12px; font-size: 11px; }
+      dialog { width: calc(100% - 20px); max-height: 90vh; border-radius: 13px; }
+      .dialog-head, .dialog-body { padding-right: 16px; padding-left: 16px; }
+      .form-grid { grid-template-columns: 1fr; gap: 13px; }
       .field.full { grid-column: auto; }
-      .dialog-head, .dialog-body { padding-right: 17px; padding-left: 17px; }
+      .dialog-footer { flex-wrap: wrap; }
+      .dialog-footer button { min-height: 44px; }
+      .toast { right: 12px; bottom: 12px; }
     }
   </style>
 </head>
@@ -513,11 +576,11 @@
       elements.rows.innerHTML = records.map((item) => {
         const initials = item.ten.trim().split(/\s+/).slice(-2).map((part) => part[0]).join("").toLocaleUpperCase("vi");
         return `<tr>
-          <td><div class="person"><span class="avatar" aria-hidden="true">${escapeHTML(initials)}</span><div><div class="person-name">${escapeHTML(item.ten)}</div><div class="person-email">${escapeHTML(item.email)}</div></div></div></td>
-          <td><span class="need" title="${escapeHTML(item.nhu_cau)}">${escapeHTML(item.nhu_cau)}</span></td>
-          <td><span class="status status-${escapeHTML(item.trang_thai.replaceAll("_", "-"))}">${escapeHTML(STATUS_LABELS[item.trang_thai])}</span></td>
-          <td><span class="date">${escapeHTML(formatDate(item.tao_luc))}</span></td>
-          <td><div class="row-actions">
+          <td data-label="Khách hàng"><div class="person"><span class="avatar" aria-hidden="true">${escapeHTML(initials)}</span><div><div class="person-name">${escapeHTML(item.ten)}</div><div class="person-email">${escapeHTML(item.email)}</div></div></div></td>
+          <td data-label="Nhu cầu"><span class="need" title="${escapeHTML(item.nhu_cau)}">${escapeHTML(item.nhu_cau)}</span></td>
+          <td data-label="Trạng thái"><span class="status status-${escapeHTML(item.trang_thai.replaceAll("_", "-"))}">${escapeHTML(STATUS_LABELS[item.trang_thai])}</span></td>
+          <td data-label="Ngày tạo"><span class="date">${escapeHTML(formatDate(item.tao_luc))}</span></td>
+          <td data-label="Thao tác"><div class="row-actions">
             <button class="icon-button" type="button" data-action="view" data-id="${item.id}" aria-label="Xem ${escapeHTML(item.ten)}" title="Xem chi tiết">◉</button>
             <button class="icon-button" type="button" data-action="edit" data-id="${item.id}" aria-label="Sửa ${escapeHTML(item.ten)}" title="Sửa yêu cầu">✎</button>
             <button class="icon-button delete" type="button" data-action="delete" data-id="${item.id}" aria-label="Xóa ${escapeHTML(item.ten)}" title="Xóa yêu cầu">×</button>
